@@ -43,7 +43,7 @@ class LightweightExtractor:
     
     def _setup_marker_models(self):
         """Setup marker model paths"""
-        model_root = "models"
+        model_root = "/data0/tc_workspace/internlm/code/Auto-Slides/models"
         settings.MODEL_CACHE_DIR = model_root
         for checkpoint in [
             "LAYOUT_MODEL_CHECKPOINT",
@@ -54,7 +54,7 @@ class LightweightExtractor:
         ]:
             value = getattr(settings, checkpoint)
             if "s3://" in value:
-                value = value.replace("s3://", "/")
+                value = value.replace("s3://", "/marker-pdf/")
                 setattr(settings, checkpoint, model_root + value)
     
     def extract_content(self):

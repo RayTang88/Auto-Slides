@@ -40,7 +40,8 @@ class PresentationPlanner:
         model_name: str = "gpt-4o",
         temperature: float = 0.2,
         api_key: Optional[str] = None,
-        language: str = "zh"
+        language: str = "zh",
+        base_url: Optional[str] = None
     ):
         """
         Initialize presentation planner
@@ -60,7 +61,8 @@ class PresentationPlanner:
             model_name=model_name,
             temperature=temperature,
             api_key=api_key,
-            language=language
+            language=language,
+            base_url=base_url  # Optional custom API base URL
         )
         
         # Setup logging
@@ -169,7 +171,7 @@ class PresentationPlanner:
         """
         return self.lightweight_planner.get_conversation_history()
 
-def generate_presentation_plan(raw_content_path, output_dir="output", model_name="gpt-4o", api_key=None, language="zh", user_feedback=None):
+def generate_presentation_plan(raw_content_path, output_dir="output", model_name="gpt-4o", api_key=None, language="zh", user_feedback=None, base_url=None):
     """
     Generate presentation plan from lightweight content (convenience function)
     
@@ -191,7 +193,8 @@ def generate_presentation_plan(raw_content_path, output_dir="output", model_name
         model_name=model_name,
         api_key=api_key,
         language=language,
-        user_feedback=user_feedback
+        user_feedback=user_feedback,
+        base_url=base_url  # Optional custom API base URL
     )
     
     # Create wrapper instance for compatibility

@@ -316,7 +316,7 @@ class TexValidator:
                 images_abs_path = os.path.abspath(actual_images_dir)
                 # 计算相对路径
                 rel_path = os.path.relpath(images_abs_path, tex_dir)
-                new_path = f"{rel_path}/{img_filename}"
+                new_path = f"{images_abs_path}/{img_filename}"
                 tex_content = tex_content.replace(f"{{{img_path}}}", f"{{{new_path}}}")
                 self.logger.info(f"更新图片路径: {img_path} -> {new_path}")
             else:

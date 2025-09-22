@@ -46,7 +46,8 @@ class TexGenerator:
         temperature: float = 0.2,
         api_key: Optional[str] = None,
         language: str = "zh",
-        theme: str = "Madrid"  # 添加主题参数
+        theme: str = "Madrid",  # 添加主题参数
+        base_url: Optional[str] = None
     ):
         """
         初始化TEX生成器
@@ -73,6 +74,8 @@ class TexGenerator:
         
         # 加载演示计划
         self.presentation_plan = self._load_presentation_plan()
+        
+        self.base_url = base_url  # 可选的自定义API基础URL
         
         # 初始化模型
         self._init_model()
@@ -103,7 +106,8 @@ class TexGenerator:
             self.llm = ChatOpenAI(
                 model_name=self.model_name,
                 temperature=self.temperature,
-                openai_api_key=self.api_key
+                openai_api_key=self.api_key,
+                base_url=self.base_url  # 可选的自定义API基础URL
             )
             self.logger.info(f"已初始化语言模型: {self.model_name}")
         except Exception as e:

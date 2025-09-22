@@ -67,7 +67,7 @@ class IntegratedContent:
 class ContentIntegrator:
     """内容整合器"""
     
-    def __init__(self, model_name: str = "gpt-4o", temperature: float = 0.3, api_key: Optional[str] = None):
+    def __init__(self, model_name: str = "gpt-4o", temperature: float = 0.3, api_key: Optional[str] = None, base_url: Optional[str] = None):
         self.logger = logging.getLogger(__name__)
         self.model_name = model_name
         self.temperature = temperature
@@ -83,6 +83,7 @@ class ContentIntegrator:
                 self.logger.warning(f"Failed to load .env file: {e}")
         
         self.api_key = api_key
+        self.base_url = base_url
         
         # 初始化LangChain模型
         self._init_model()
@@ -103,7 +104,8 @@ class ContentIntegrator:
             self.llm = ChatOpenAI(
                 model_name=self.model_name,
                 temperature=self.temperature,
-                openai_api_key=self.api_key
+                openai_api_key=self.api_key,
+                base_url=self.base_url
             )
             self.logger.info(f"Content Integrator initialized with model: {self.model_name}")
         except Exception as e:

@@ -43,7 +43,8 @@ class TexWorkflow:
         api_key: Optional[str] = None,
         language: str = "zh",
         theme: str = "Madrid",
-        max_retries: int = 5
+        max_retries: int = 5,
+        base_url: Optional[str] = None
     ):
         """
         Initialize TEX workflow
@@ -73,6 +74,8 @@ class TexWorkflow:
         # Ensure output directory exists
         os.makedirs(output_dir, exist_ok=True)
         
+        self.base_url = base_url  # 可选的自定义API基础URL
+        
         # Initialize model
         self._init_model()
     
@@ -85,7 +88,8 @@ class TexWorkflow:
             temperature=self.temperature,
             api_key=self.api_key,
             language=self.language,
-            theme=self.theme
+            theme=self.theme,
+            base_url=self.base_url  # 可选的自定义API基础URL
         )
         # Get session_id
         session_id = os.path.basename(self.output_dir)
@@ -375,7 +379,8 @@ def run_tex_workflow(
     language: str = "zh",
     theme: str = "Madrid",
     max_retries: int = 3,
-    skip_compilation: bool = False
+    skip_compilation: bool = False,
+    base_url: Optional[str] = None
 ) -> Tuple[bool, str, Optional[str]]:
     """
     运行TEX工作流（便捷函数）
@@ -400,7 +405,8 @@ def run_tex_workflow(
         api_key=api_key,
         language=language,
         theme=theme,
-        max_retries=max_retries
+        max_retries=max_retries,
+        base_url=base_url
     )
     
     return workflow.process(skip_compilation=skip_compilation)

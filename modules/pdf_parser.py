@@ -21,7 +21,7 @@ except ImportError:
 # Import enhancement prompts
 from prompts import SUMMARIZE_TEXT_FOR_PRESENTATION_PROMPT, EXTRACT_TABLES_AND_EQUATIONS_PROMPT
 
-def enhance_content_with_llm(lightweight_content: Dict[str, Any], model_name: str = "gpt-4o", api_key: Optional[str] = None) -> Dict[str, Any]:
+def enhance_content_with_llm(lightweight_content: Dict[str, Any], model_name: str = "gpt-4o", api_key: Optional[str] = None, base_url = None) -> Dict[str, Any]:
     """
     Enhance content using LLM, reorganize and structure content from presentation perspective
     Now divided into two steps: 1) Extract tables and formulas 2) Summarize text content
@@ -51,7 +51,8 @@ def enhance_content_with_llm(lightweight_content: Dict[str, Any], model_name: st
         llm = ChatOpenAI(
             model_name=model_name,
             temperature=0.2,
-            openai_api_key=api_key
+            openai_api_key=api_key, 
+            base_url=base_url
         )
         
         # Get full text
@@ -183,7 +184,7 @@ def _summarize_for_presentation(llm, full_text: str) -> Dict:
             }
         }
 
-def extract_pdf_content(pdf_path, output_dir="output", cleanup_temp=False, enable_llm_enhancement=True, model_name="gpt-4o", api_key=None):
+def extract_pdf_content(pdf_path, output_dir="output", cleanup_temp=False, enable_llm_enhancement=True, model_name="gpt-4o", api_key=None, base_url=None):
     """
     Extract PDF content (including text, images, metadata etc.) with optional LLM enhancement
     
@@ -210,7 +211,7 @@ def extract_pdf_content(pdf_path, output_dir="output", cleanup_temp=False, enabl
     # If LLM enhancement is enabled, perform enhancement processing
     if enable_llm_enhancement:
         logging.info("Starting LLM enhancement processing...")
-        enhanced_content = enhance_content_with_llm(lightweight_content, model_name, api_key)
+        enhanced_content = enhance_content_with_llm(lightweight_content, model_name, api_key, base_url)
         
         # Save enhanced content
         enhanced_content_path = lightweight_content_path.replace('.json', '_enhanced.json')

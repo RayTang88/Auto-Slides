@@ -75,6 +75,7 @@ class VerificationAgent:
         self.logger = logging.getLogger(__name__)
         
         # Initialize unified LLM interface if available
+        UNIFIED_INTERFACE_AVAILABLE = False
         if UNIFIED_INTERFACE_AVAILABLE:
             self.llm_interface = LLMInterface(model_name, api_key)
             self.logger.info("Unified LLM interface initialized for verification with task-optimized parameters")

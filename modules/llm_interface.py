@@ -32,7 +32,7 @@ class LLMInterface:
     while applying optimal parameters for different task types.
     """
     
-    def __init__(self, model_name: str = "gpt-4o", api_key: Optional[str] = None):
+    def __init__(self, model_name: str = "gpt-4o", api_key: Optional[str] = None, base_url: Optional[str] = None):
         """
         Initialize the LLM interface
         
@@ -51,7 +51,8 @@ class LLMInterface:
             self.llm = ChatOpenAI(
                 model_name=self.model_name,
                 temperature=0.1,
-                openai_api_key=self.api_key
+                openai_api_key=self.api_key,
+                base_url=base_url
             )
         
         logger.info(f"LLM Interface initialized with model: {self.model_name}")

@@ -33,7 +33,8 @@ class ReferenceAgent:
                  model_name: str = "gpt-4o",
                  temperature: float = 0.3,
                  api_key: Optional[str] = None,
-                 cache_dir: str = "literature_cache"):
+                 cache_dir: str = "literature_cache",
+                 base_url: Optional[str] = None):
         """
         Initialize the Reference Agent
         
@@ -52,7 +53,8 @@ class ReferenceAgent:
         self.content_integrator = ContentIntegrator(
             model_name=model_name,
             temperature=temperature, 
-            api_key=api_key
+            api_key=api_key,
+            base_url=base_url
         )
         
         self.cache_dir = Path(cache_dir)

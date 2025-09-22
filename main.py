@@ -50,14 +50,15 @@ def parse_args():
     
     # Required arguments
     parser.add_argument(
-        'pdf_path', 
+        '--pdf-path', 
+        default="/data0/tc_workspace/internlm/code/Auto-Slides/examples/paper1.pdf",
         help='Input PDF file path'
     )
     
     # Optional arguments
     parser.add_argument(
         '--output-dir', '-o',
-        default='output',
+        default='output',#/data0/tc_workspace/internlm/code/Auto-Slides/
         help='Output directory'
     )
     parser.add_argument(
@@ -68,9 +69,17 @@ def parse_args():
     )
     parser.add_argument(
         '--model', '-m',
-        default='gpt-4o',
+        default='Qwen/Qwen3-30B-A3B-Instruct-2507-FP8',
         help='Language model to use'
     )
+    
+    parser.add_argument(
+        '--base-url', 
+        type=str,
+        default="http://0.0.0.0:6001/v1/",
+        help='Local model api (if using local model)'
+    )
+        
     parser.add_argument(
         '--max-retries', '-r',
         type=int,
@@ -112,12 +121,13 @@ def parse_args():
     )
     parser.add_argument(
         '--theme',
-        default='Madrid',
+        default='Singapore',
         help='Beamer theme, such as Madrid, Berlin, Singapore, etc.'
     )
     parser.add_argument(
         '--disable-llm-enhancement',
-        action='store_true',
+        # action='store_true',
+        default=False,
         help='Disable LLM enhancement, use basic PDF parsing only'
     )
     parser.add_argument(
@@ -203,11 +213,13 @@ def main():
     logger = setup_logging(args.verbose)
     
     # Check API key
-    api_key = os.environ.get("OPENAI_API_KEY")
+    # api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = "sk-123"
     if not api_key:
-        logger.error("OPENAI_API_KEY environment variable not set")
-        return 1
-    
+        logger.warning("OPENAI_API_KEY environment variable not set")
+        # return 1
+        api_key = "123"
+      
     # Create output directory
     output_dir = args.output_dir
     
@@ -291,7 +303,8 @@ def main():
             output_dir=raw_dir,
             enable_llm_enhancement=enable_llm_enhancement,
             model_name=args.model,
-            api_key=api_key
+            api_key=api_key,
+            base_url=args.base_url
         )
         if not pdf_content:
             logger.error("PDF content extraction failed")
@@ -322,7 +335,9 @@ def main():
             raw_content_path=raw_content_path,
             output_dir=plan_dir,
             model_name=args.model,
-            language=args.language
+            language=args.language,
+            api_key=api_key,
+            base_url=args.base_url
         )
             
         if not presentation_plan:
@@ -369,7 +384,8 @@ def main():
                 presentation_plan_path=plan_path,
                 output_dir=verification_dir,
                 model_name=args.model,
-                language=args.language
+                language=args.language,
+                base_url=args.base_url
             )
             
             # Update workflow state
@@ -459,9 +475,11 @@ def main():
             output_dir=tex_dir,
             model_name=args.model,
             language=args.language,
+            api_key=api_key,
             theme=args.theme,
             max_retries=args.max_retries,
-            skip_compilation=args.skip_compilation  # Only skip compilation, not TEX generation
+            skip_compilation=args.skip_compilation,  # Only skip compilation, not TEX generation
+            base_url=args.base_url
         )
         
         if success:
@@ -540,7 +558,10 @@ def main():
                     editor = ReactInteractiveEditor(
                         workflow_state.tex_output_path, 
                         source_content=source_text,
-                        workflow_state=workflow_state
+                        workflow_state=workflow_state,
+                        api_key=api_key,
+                        base_url=args.base_url,
+                        model_name=args.model
                     )
                     editor.interactive_session()
                 else:

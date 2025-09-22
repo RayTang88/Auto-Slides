@@ -16,12 +16,6 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-# Configure OpenAI client
-client = openai.OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
-    base_url=os.getenv("OPENAI_API_BASE")
-)
-
 # Import prompts
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
@@ -42,7 +36,7 @@ class ReactInteractiveEditor:
     Based on document semantic understanding rather than page numbering for positioning
     """
     
-    def __init__(self, tex_file_path, source_content=None, workflow_state=None):
+    def __init__(self, tex_file_path, source_content=None, workflow_state=None, api_key=None, base_url=None, model_name="gpt-4o"):
         """
         Initialize editor
         
@@ -56,13 +50,21 @@ class ReactInteractiveEditor:
         self.workflow_state = workflow_state
         self.conversation_history = []
         
+        # Configure OpenAI client
+        client = openai.OpenAI(
+            api_key=api_key,
+            base_url=base_url
+        )
+        self.client = client
+        self.model_name = model_name
+                
         # Initialize reference retrieval agent (if workflow state is available)
         self.reference_agent = None
         if workflow_state and workflow_state.is_ready_for_reference_search():
             try:
                 # Fix import path - use modules.reference_agent path
                 from modules.reference_agent.reference_agent import ReferenceAgent
-                self.reference_agent = ReferenceAgent()
+                self.reference_agent = ReferenceAgent(api_key=api_key, base_url=base_url, model_name=model_name)
                 print("   ✅ Reference search agent initialized")
             except ImportError as e:
                 try:
@@ -136,8 +138,8 @@ class ReactInteractiveEditor:
             full_messages = [{"role": "system", "content": system_prompt}] + messages
             response_format = {"type": "json_object"} if json_mode else {"type": "text"}
             
-            response = client.chat.completions.create(
-                model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+            response = self.client.chat.completions.create(
+                model=self.model_name,
                 messages=full_messages,
                 temperature=temperature,
                 response_format=response_format

@@ -43,7 +43,8 @@ class SimplifiedVerificationAgent:
         model_name: str = "gpt-4o",
         temperature: float = 0.3,  # Moderate temperature for balanced assessment
         api_key: Optional[str] = None,
-        language: str = "zh"
+        language: str = "zh",
+        base_url: Optional[str] = None
     ):
         """Initialize the Simplified Verification Agent"""
         self.model_name = model_name
@@ -56,6 +57,7 @@ class SimplifiedVerificationAgent:
         self.api_key = api_key
         self.language = language
         self.logger = logging.getLogger(__name__)
+        self.base_url = base_url
         
         # Initialize language model
         self._init_model()
@@ -76,7 +78,8 @@ class SimplifiedVerificationAgent:
             self.llm = ChatOpenAI(
                 model_name=self.model_name,
                 temperature=self.temperature,
-                openai_api_key=self.api_key
+                openai_api_key=self.api_key,
+                base_url=self.base_url
             )
             self.logger.info(f"Simplified Verification Agent initialized with model: {self.model_name}")
         except Exception as e:
@@ -314,7 +317,8 @@ def verify_content_coverage(
     output_dir: str = "output",
     model_name: str = "gpt-4o",
     api_key: Optional[str] = None,
-    language: str = "zh"
+    language: str = "zh",
+    base_url: str = "https://api.openai.com/v1"
 ) -> Tuple[bool, Dict[str, Any], str]:
     """
     Convenient function for content coverage verification
@@ -333,11 +337,12 @@ def verify_content_coverage(
     agent = SimplifiedVerificationAgent(
         model_name=model_name,
         api_key=api_key,
-        language=language
+        language=language,
+        base_url=base_url
     )
     
     return agent.verify_content_coverage(
         original_content_path=original_content_path,
         presentation_plan_path=presentation_plan_path,
-        output_dir=output_dir
+        output_dir=output_dir,
     )

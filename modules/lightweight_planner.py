@@ -45,7 +45,8 @@ class LightweightPlanner:
         model_name: str = "gpt-4o",
         temperature: float = 0.2,
         api_key: Optional[str] = None,
-        language: str = "zh"
+        language: str = "zh",
+        base_url: str = None
     ):
         """
         初始化轻量级演示计划生成器
@@ -63,6 +64,7 @@ class LightweightPlanner:
         self.model_name = model_name
         self.temperature = temperature
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY")
+        self.base_url = base_url  # 可选的自定义API基础URL
         self.language = language
         
         # 设置日志
@@ -109,8 +111,9 @@ class LightweightPlanner:
             
         try:
             # Initialize unified LLM interface if available for better parameter control
+            UNIFIED_INTERFACE_AVAILABLE = False
             if UNIFIED_INTERFACE_AVAILABLE:
-                self.llm_interface = LLMInterface(self.model_name, self.api_key)
+                self.llm_interface = LLMInterface(self.model_name, self.api_key, self.base_url)
                 self.logger.info(f"已初始化统一LLM接口: {self.model_name} (使用优化参数)")
             else:
                 self.llm_interface = None
@@ -120,11 +123,12 @@ class LightweightPlanner:
             self.llm = ChatOpenAI(
                 model_name=self.model_name,
                 temperature=self.temperature,
-                openai_api_key=self.api_key
+                openai_api_key=self.api_key,
+                base_url=self.base_url
             )
             self.logger.info(f"已初始化语言模型: {self.model_name}")
         except Exception as e:
-            self.logger.error(f"初始化语言模型失败: {str(e)}")
+            self.logger.error(f"1初始化语言模型失败: {str(e)}")
             self.llm = None
             self.llm_interface = None
     
@@ -188,7 +192,8 @@ class LightweightPlanner:
             first_part = full_text
             
             # 构建提示 - 强制使用英文以确保JSON内容为英文
-            language_prompt = "Please answer in English"
+            # language_prompt = "Please answer in English"
+            language_prompt = "Please answer in Chinese"
             
             # 简化的论文信息提取提示
             paper_info_prompt = """
@@ -204,7 +209,7 @@ class LightweightPlanner:
             4. 摘要内容
             5. 关键词（如果有）
 
-            返回格式：
+            输出示例：
             ```json
             {{
               "title": "论文标题",
@@ -214,8 +219,7 @@ class LightweightPlanner:
               "keywords": ["关键词1", "关键词2"]
             }}
             ```
-
-            仅返回JSON对象，不要有任何其他文字。
+            请严格指定格式返回JSON数据，不要有任何其他文字。
             """
             
             prompt = ChatPromptTemplate.from_template(paper_info_prompt)
@@ -232,6 +236,8 @@ class LightweightPlanner:
             
             # 提取JSON部分
             json_match = re.search(r'```(?:json)?(.*?)```', response_text, re.DOTALL)
+            # json_pattern = r'\n\n\{[\s\S]*\}'
+            # json_match = re.search(json_pattern, response_text, re.DOTALL) # re.DOTALL使.匹配换行符
             if json_match:
                 json_str = json_match.group(1).strip()
             else:
@@ -284,7 +290,8 @@ class LightweightPlanner:
                 figures_info.append(figure_info)
             
             # 构建提示 - 强制使用英文以确保JSON内容为英文
-            language_prompt = "Please answer in English"
+            language_prompt = "please answer in English"
+            # language_prompt = "请用中文回答"
             
             prompt = ChatPromptTemplate.from_template(KEY_CONTENT_EXTRACTION_PROMPT)
             
@@ -305,6 +312,8 @@ class LightweightPlanner:
             
             # 提取JSON部分
             json_match = re.search(r'```(?:json)?(.*?)```', response_text, re.DOTALL)
+            # json_pattern = r'\n\n\{[\s\S]*\}'
+            # json_match = re.search(json_pattern, response_text, re.DOTALL)
             if json_match:
                 json_str = json_match.group(1).strip()
             else:
@@ -396,7 +405,8 @@ Tables Info: {json.dumps(enhanced_tables, ensure_ascii=False)}"""
                     model_name=self.model_name,
                     temperature=self.temperature,
                     max_tokens=12000,  # 增加token限制
-                    openai_api_key=self.api_key
+                    openai_api_key=self.api_key,
+                    base_url=self.base_url
                 )
                 
                 chain = prompt | enhanced_llm
@@ -434,7 +444,8 @@ Tables Info: {json.dumps(enhanced_tables, ensure_ascii=False)}"""
                     "results": key_content.get("results", ""),
                     "conclusions": key_content.get("conclusions", ""),
                     "figures_info": json.dumps(key_content.get("figures", []), ensure_ascii=False),
-                    "language_prompt": language_prompt
+                    "language_prompt": language_prompt,
+                    "tables_info": "[]"
                 })
             
             # 解析结果 - 传统LLM调用返回的是字符串
@@ -442,6 +453,8 @@ Tables Info: {json.dumps(enhanced_tables, ensure_ascii=False)}"""
             
             # 提取JSON部分
             json_match = re.search(r'```(?:json)?(.*?)```', response_text, re.DOTALL)
+            # json_pattern = r'\n\n\[[\s\S]*\]'
+            # json_match = re.search(json_pattern, response_text, re.DOTALL)
             if json_match:
                 json_str = json_match.group(1).strip()
             else:
@@ -657,7 +670,8 @@ def generate_lightweight_presentation_plan(
     model_name="gpt-4o", 
     api_key=None, 
     language="zh", 
-    user_feedback=None
+    user_feedback=None,
+    base_url=None
 ):
     """
     从轻量级内容生成演示计划（便捷函数）
@@ -678,7 +692,8 @@ def generate_lightweight_presentation_plan(
         output_dir=output_dir,
         model_name=model_name,
         api_key=api_key,
-        language=language
+        language=language,
+        base_url=base_url  # 可选的自定义API基础URL
     )
     
     # 首先生成基本演示计划
